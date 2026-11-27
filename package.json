@@ -1,15 +1,24 @@
 {
-  "name": "react-example",
+  "name": "promptforge",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Estudio visual de optimización, diagnóstico, variables y traducción ES→EN de prompts para motores de IA.",
+  "author": "HP1CRM <hp1crm@protonmail.com>",
+  "license": "Apache-2.0",
   "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev": "tsx server.ts",
+    "dev:client": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "start": "node server.ts",
-    "preview": "vite preview",
+    "start:tsx": "tsx server.ts",
+    "preview": "vite preview --port=3000 --host=0.0.0.0",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",

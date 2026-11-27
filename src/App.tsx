@@ -233,6 +233,10 @@ export default function App() {
           signal,
         });
 
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) {
+          throw new Error('Modo IA backend no disponible en este servidor.');
+        }
         const data = (await res.json()) as { optimized?: string; error?: string };
         if (!res.ok || !data.optimized) {
           throw new Error(data.error || 'No se pudo optimizar con IA.');
@@ -329,6 +333,10 @@ export default function App() {
             body: JSON.stringify({ text: optimized }),
             signal: controller.signal,
           });
+          const contentType = res.headers.get('content-type') || '';
+          if (!contentType.includes('application/json')) {
+            throw new Error('Modo IA backend no disponible en este servidor.');
+          }
           const data = (await res.json()) as { translated?: string; error?: string };
           if (!res.ok || !data.translated) {
             throw new Error(data.error || 'No se pudo traducir con IA.');
@@ -624,10 +632,11 @@ export default function App() {
             <span>
               Desarrollado por{' '}
               <a
-                href="mailto:hp1crmserver@gmail.com"
-                className="font-medium text-slate-700 underline decoration-slate-300 underline-offset-2 hover:text-blue-600 dark:text-slate-200 dark:decoration-slate-700 dark:hover:text-blue-400"
+                href="mailto:hp1crm@protonmail.com"
+                title="Enviar correo a hp1crm@protonmail.com"
+                className="font-semibold text-slate-800 underline decoration-slate-300 underline-offset-2 hover:text-blue-600 dark:text-slate-200 dark:decoration-slate-700 dark:hover:text-blue-400"
               >
-                hp1crmserver@gmail.com
+                HP1CRM
               </a>
             </span>
           </div>
