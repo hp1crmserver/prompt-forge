@@ -54,9 +54,11 @@ Edita `.env` y añade tu clave `GEMINI_API_KEY`.
 - `npm start` — Ejecuta el servidor en producción (`node server.ts`, Node >= 22.6).
 - `npm run preview` — Previsualiza el build estático `dist/`.
 
-## Despliegue sencillo en GitHub Pages (estático)
+## Despliegue automático en GitHub Pages (evita pantalla en blanco)
 
-El proyecto usa rutas relativas (`base: './'`), por lo que la carpeta `dist/` generada con `npm run build` funciona directamente en GitHub Pages, Vercel, Netlify o Cloudflare Pages sin servidor backend obligatorio.
+En tu repositorio de GitHub, ve a **Settings → Pages → Build and deployment → Source** y selecciona **GitHub Actions** (en lugar de `Deploy from a branch`).
+
+El repositorio ya incluye `.github/workflows/deploy-pages.yml`, que compila `dist/` automáticamente con rutas relativas (`base: './'`) y lo publica sin errores en cada push a `main`. También es compatible directamente con Vercel, Netlify o Cloudflare Pages.
 
 ---
 
