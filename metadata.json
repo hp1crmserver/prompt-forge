@@ -1,0 +1,6 @@
+{
+  "name": "PromptForge",
+  "description": "Estudio interactivo de optimización, diagnóstico, inyección de variables y traducción en tiempo real de prompts para motores de IA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
