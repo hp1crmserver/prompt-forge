@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_LOOP_VARIABLES, ENGINE_PRESETS } from './data/engines';
-import { PROMPT_TEMPLATES } from './data/templates';
 import { analyzePrompt } from './utils/diagnostics';
 import { interpolateVariables, optimizePromptHeuristic } from './utils/optimizer';
 import { translatePromptLocal, translateWithLibreTranslate } from './utils/translator';
@@ -31,7 +30,7 @@ import type {
 
 const STORAGE_HISTORY_KEY = 'promptforge_history_v1';
 const STORAGE_THEME_KEY = 'promptforge_theme_v1';
-const STORAGE_DRAFT_KEY = 'promptforge_draft_v1';
+const STORAGE_DRAFT_KEY = 'promptforge_draft_v2';
 
 interface SavedDraft {
   original: string;
@@ -54,8 +53,6 @@ function mergeEngineVariables(currentVars: Variable[], nextEngine: EngineId): Va
 }
 
 export default function App() {
-  const starterTemplate = PROMPT_TEMPLATES[0];
-
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_THEME_KEY);
@@ -76,7 +73,7 @@ export default function App() {
     } catch {
       // ignore
     }
-    return starterTemplate.original;
+    return '';
   });
 
   const [engine, setEngine] = useState<EngineId>(() => {
@@ -89,7 +86,7 @@ export default function App() {
     } catch {
       // ignore
     }
-    return starterTemplate.engine;
+    return 'generic';
   });
 
   const [variables, setVariables] = useState<Variable[]>(() => {
@@ -102,10 +99,7 @@ export default function App() {
     } catch {
       // ignore
     }
-    return ensureLoopVariables([
-      ...starterTemplate.variables.map((v) => ({ ...v })),
-      ...ENGINE_PRESETS[starterTemplate.engine].defaultVariables.map((v) => ({ ...v })),
-    ]);
+    return DEFAULT_LOOP_VARIABLES.map((v) => ({ ...v }));
   });
 
   const [optimizationMode, setOptimizationMode] = useState<OptimizationMode>('heuristic');
@@ -118,18 +112,19 @@ export default function App() {
   const [exportLang, setExportLang] = useState<ExportLanguage>('both');
 
   const [optimized, setOptimized] = useState<string>(() =>
-    optimizePromptHeuristic({
-      original: starterTemplate.original,
-      engine: starterTemplate.engine,
-      variables: [
-        ...starterTemplate.variables,
-        ...ENGINE_PRESETS[starterTemplate.engine].defaultVariables,
-      ],
-      includeExamples: false,
-      injectValues: true,
-    })
+    original.trim()
+      ? optimizePromptHeuristic({
+          original,
+          engine,
+          variables,
+          includeExamples: false,
+          injectValues: true,
+        })
+      : ''
   );
-  const [translated, setTranslated] = useState<string>(() => translatePromptLocal(optimized));
+  const [translated, setTranslated] = useState<string>(() =>
+    optimized ? translatePromptLocal(optimized) : ''
+  );
 
   const [isOptimizing, setIsOptimizing] = useState<boolean>(false);
   const [isTranslating, setIsTranslating] = useState<boolean>(false);
