@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_LOOP_VARIABLES, ENGINE_PRESETS } from './data/engines';
+import { PROMPT_TYPE_PRESETS } from './data/promptTypes';
 import { analyzePrompt } from './utils/diagnostics';
 import { interpolateVariables, optimizePromptHeuristic } from './utils/optimizer';
 import { translatePromptLocal, translateWithLibreTranslate } from './utils/translator';
@@ -24,6 +25,7 @@ import type {
   PromptSnapshot,
   PromptState,
   PromptTemplate,
+  PromptTypeId,
   TranslationMode,
   Variable,
 } from './types/prompt';
@@ -35,6 +37,7 @@ const STORAGE_DRAFT_KEY = 'promptforge_draft_v2';
 interface SavedDraft {
   original: string;
   engine: EngineId;
+  promptType?: PromptTypeId;
   variables: Variable[];
 }
 
@@ -87,6 +90,21 @@ export default function App() {
       // ignore
     }
     return 'generic';
+  });
+
+  const [promptType, setPromptType] = useState<PromptTypeId>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_DRAFT_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as SavedDraft;
+        if (parsed.promptType && PROMPT_TYPE_PRESETS[parsed.promptType]) {
+          return parsed.promptType;
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return 'none';
   });
 
   const [variables, setVariables] = useState<Variable[]>(() => {
@@ -178,12 +196,12 @@ export default function App() {
   // Persist current draft
   useEffect(() => {
     try {
-      const draft: SavedDraft = { original, engine, variables };
+      const draft: SavedDraft = { original, engine, promptType, variables };
       localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(draft));
     } catch {
       // ignore
     }
-  }, [original, engine, variables]);
+  }, [original, engine, promptType, variables]);
 
   // Persist snapshots
   useEffect(() => {
@@ -363,6 +381,32 @@ export default function App() {
     showToast(`Motor cambiado a ${ENGINE_PRESETS[nextEngine].label}`);
   };
 
+  const handleChangePromptType = (nextType: PromptTypeId) => {
+    const preset = PROMPT_TYPE_PRESETS[nextType];
+    setPromptType(nextType);
+
+    const typeVars = preset.variables.map((v) => ({ ...v }));
+    setVariables((prev) => {
+      const retained = prev.filter((v) => !v.id.startsWith('ptype_'));
+      const retainedNames = new Set(retained.map((v) => v.name));
+      const uniqueTypeVars = typeVars.filter((tv) => !retainedNames.has(tv.name));
+      return ensureLoopVariables([...uniqueTypeVars, ...retained]);
+    });
+
+    const isExistingStarter = Object.values(PROMPT_TYPE_PRESETS).some(
+      (p) => p.starterPrompt === original.trim()
+    );
+    if (!original.trim() || isExistingStarter) {
+      setOriginal(preset.starterPrompt);
+    }
+
+    if (nextType === 'none') {
+      showToast('Modo personalizado: solo variables básicas activas');
+    } else {
+      showToast(`Tipo «${preset.label}»: ${typeVars.length} variables generadas`);
+    }
+  };
+
   const handleQuickCreateVariable = (name: string) => {
     setVariables((prev) => [
       {
@@ -482,6 +526,8 @@ export default function App() {
       />
 
       <WorkspaceToolbar
+        promptType={promptType}
+        onChangePromptType={handleChangePromptType}
         engine={engine}
         onChangeEngine={handleChangeEngine}
         optimizationMode={optimizationMode}
@@ -521,7 +567,7 @@ export default function App() {
 
       {/* Main 3-column workbench */}
       <main className="mx-auto w-full max-w-[1600px] flex-1 p-4 sm:p-6">
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:h-[calc(100vh-148px)] lg:min-h-[620px]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:h-[calc(100vh-192px)] lg:min-h-[580px]">
           <PromptInputColumn
             original={original}
             onChangeOriginal={setOriginal}

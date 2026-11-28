@@ -92,3 +92,23 @@ export interface PromptSnapshot {
   title: string;
   state: PromptState;
 }
+
+export type PromptTypeId =
+  | 'none'
+  | 'marketing'
+  | 'code'
+  | 'copy'
+  | 'image'
+  | 'analysis'
+  | 'education'
+  | 'legal'
+  | 'support';
+
+export interface PromptTypePreset {
+  id: PromptTypeId;
+  label: string;
+  description: string;
+  starterPrompt: string;
+  variables: Variable[];
+}
+
